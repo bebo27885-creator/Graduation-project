@@ -1,0 +1,55 @@
+koa_system2025
+
+
+
+CREATE TABLE users (
+    id BIGSERIAL PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(50) NOT NULL CHECK (role IN ('Doctor', 'Patient', 'Admin')),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+
+CREATE TABLE patients (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+    full_name VARCHAR(255) NOT NULL,
+    age INTEGER,
+    gender VARCHAR(10) CHECK (gender IN ('Male', 'Female', 'Other')),
+    phone VARCHAR(20),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+
+CREATE TABLE doctors (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+    full_name VARCHAR(255) NOT NULL,
+    specialization VARCHAR(255),
+    license_number VARCHAR(100),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- ========================================
+--(Analysis History)
+-- ========================================
+CREATE TABLE analysis_history (
+    id BIGSERIAL PRIMARY KEY,
+    patient_id BIGINT REFERENCES patients(id) ON DELETE CASCADE,
+    doctor_id BIGINT REFERENCES doctors(id) ON DELETE SET NULL,
+    image_path VARCHAR(500),
+    result INTEGER CHECK (result BETWEEN 0 AND 4),
+    confidence DECIMAL(5,2),
+    analysis_date TIMESTAMP DEFAULT NOW()
+);
+
+-- ========================================
+-- إنشاء Indexes لتحسين الأداء
+-- ========================================
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_patients_user_id ON patients(user_id);
+CREATE INDEX idx_doctors_user_id ON doctors(user_id);
+CREATE INDEX idx_analysis_patient_id ON analysis_history(patient_id);
+CREATE INDEX idx_analysis_doctor_id ON analysis_history(doctor_id);
+
